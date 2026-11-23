@@ -1,6 +1,6 @@
 # Progress
 
-Updated 12 November 2026.
+Updated 23 November 2026.
 
 ## Done
 
@@ -11,11 +11,12 @@ Updated 12 November 2026.
 - PostgreSQL can store each raw line in `bronze.cpi_row`. Loading the same file twice does not duplicate it.
 - Silver keeps one checked number per month in `silver.cpi_month`. Rows that fail a check are listed in `silver.cpi_rejection`.
 - Gold stores each month in `gold.cpi_annual_change`, with the change from the same month one year earlier when that month exists.
+- `python -m aussiepulse.pipeline.run_daily` runs those steps once. `pipeline.run` records success or the download error. Windows Task Scheduler can call `scripts/run_daily.ps1` every morning.
 
 ## Next, after this slice is understood
 
-Schedule the download, silver build, and gold build, and record a failure when the ABS website does not answer.
+Show the latest year-ago change and the last diary row on a small screen.
 
 ## Not started
 
-Silver cleaning, gold metrics, dbt, PySpark, Airflow, the assistant, and the dashboard.
+dbt, PySpark, Airflow, the assistant, and the dashboard.

@@ -62,6 +62,24 @@ python -m aussiepulse.warehouse.build_gold
 
 The printout includes `months_stored=`, `comparisons=`, and a `latest=` line for the newest month that has a comparison. Run it again and the counts stay the same. Rebuild silver before rebuilding gold if you have loaded a new file.
 
+## Run the whole path once
+
+One command does the download, the bronze copy, the silver check, and the gold comparison. It writes a diary row in `pipeline.run`. If the ABS website does not answer, that row says `failed` and keeps the error words. The tables from the last successful run stay as they were.
+
+```powershell
+python -m aussiepulse.pipeline.run_daily
+```
+
+A good run prints `status=success`, then `months_stored=` and `comparisons=`. A bad download prints `status=failed` and `error=`, and the command ends with a failure code.
+
+To run it every morning, keep Docker Desktop running and point Windows Task Scheduler at `scripts/run_daily.ps1`. Change the folder in this example to the folder where you cloned the project:
+
+```powershell
+schtasks /Create /TN "AussiePulse" /SC DAILY /ST 07:00 /TR "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\You\aussiepulse-ai\scripts\run_daily.ps1"
+```
+
+In a company, Apache Airflow would press this same button on a clock, retry it, and show the diary. This project uses the button and the diary. Airflow itself is not installed.
+
 ## Test it
 
 ```powershell
@@ -78,8 +96,8 @@ Based on Australian Bureau of Statistics data. ABS website material is used unde
 
 ## What this is not
 
-The database runs on a laptop. The password in `.env.example` is only for that local database. This is not a company production system. There is no scheduler, dashboard, or cloud deployment.
+The database runs on a laptop. The password in `.env.example` is only for that local database. This is a practice project. It has no dashboard and no cloud deployment. The daily run is a script plus Windows Task Scheduler, not a staffed operations desk.
 
 ## Next slice
 
-Run this download, check, and comparison on a schedule, and record it when the ABS website fails.
+Add a small screen that shows the latest year-ago change and the last pipeline diary row.
