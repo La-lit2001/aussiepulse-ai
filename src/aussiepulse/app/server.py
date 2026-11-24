@@ -139,7 +139,8 @@ def main() -> None:
         def log_message(self, fmt: str, *args) -> None:
             print(f"{self.address_string()} {fmt % args}")
 
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    # 0.0.0.0 lets a browser reach the page through the machine address, not only 127.0.0.1.
+    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     print(f"Open http://127.0.0.1:{PORT}")
     server.serve_forever()
 
