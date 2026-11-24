@@ -1,6 +1,6 @@
 # Progress
 
-Updated 23 November 2026.
+Updated 24 November 2026.
 
 ## Done
 
@@ -12,11 +12,12 @@ Updated 23 November 2026.
 - Silver keeps one checked number per month in `silver.cpi_month`. Rows that fail a check are listed in `silver.cpi_rejection`.
 - Gold stores each month in `gold.cpi_annual_change`, with the change from the same month one year earlier when that month exists.
 - `python -m aussiepulse.pipeline.run_daily` runs those steps once. `pipeline.run` records success or the download error. Windows Task Scheduler can call `scripts/run_daily.ps1` every morning.
+- `python -m aussiepulse.app.server` opens a page on http://127.0.0.1:8741 with the latest year-ago change and the last diary row.
 
 ## Next, after this slice is understood
 
-Show the latest year-ago change and the last diary row on a small screen.
+Answer a question from the stored rows, and name the month the answer came from.
 
 ## Not started
 
-dbt, PySpark, Airflow, the assistant, and the dashboard.
+dbt, PySpark, Airflow, and the question-answering assistant.

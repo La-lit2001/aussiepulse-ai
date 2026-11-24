@@ -80,6 +80,16 @@ schtasks /Create /TN "AussiePulse" /SC DAILY /ST 07:00 /TR "powershell -NoProfil
 
 In a company, Apache Airflow would press this same button on a clock, retry it, and show the diary. This project uses the button and the diary. Airflow itself is not installed.
 
+## Open the page
+
+The page shows the latest year-ago change from the last successful run, and the newest diary row.
+
+```powershell
+python -m aussiepulse.app.server
+```
+
+Open http://127.0.0.1:8741 in a browser. Leave that window running. Stop it with Ctrl+C.
+
 ## Test it
 
 ```powershell
@@ -100,4 +110,4 @@ The database runs on a laptop. The password in `.env.example` is only for that l
 
 ## Next slice
 
-Add a small screen that shows the latest year-ago change and the last pipeline diary row.
+Let a person ask a question, and answer only from these stored rows, with the month named in the answer.

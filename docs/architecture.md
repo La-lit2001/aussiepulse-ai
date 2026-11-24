@@ -28,6 +28,8 @@ Gold reads the silver months. `gold.cpi_annual_change` stores the index, the ind
 
 The daily command runs download, bronze, silver, and gold in that order. `pipeline.run` stores one diary row per attempt. A failed download does not delete the previous bronze, silver, or gold rows. Windows Task Scheduler is the clock. Airflow would be the same clock in a larger team, and it is not part of this repository yet.
 
+The page at `python -m aussiepulse.app.server` reads the latest successful run and prints its newest year-ago change, plus the newest diary row. It does not calculate a new number. It only shows what is already in PostgreSQL.
+
 The laptop folder `data/bronze/` stands in for a cloud file store such as Azure Data Lake. We are not spending cloud money in this slice.
 
 The series is All groups CPI, Australia, original, monthly.
