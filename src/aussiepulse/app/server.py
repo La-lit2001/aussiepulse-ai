@@ -10,9 +10,11 @@ import html
 import os
 from datetime import timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 
 import psycopg
 
+from aussiepulse.app.answer import answer_question
 from aussiepulse.warehouse.build_gold import latest_comparison
 from aussiepulse.warehouse.load_bronze import ROOT, read_dotenv
 
@@ -46,7 +48,7 @@ def latest_run(database_url: str) -> dict | None:
     }
 
 
-def render_page(database_url: str) -> str:
+def render_page(database_url: str, question: str = "") -> str:
     """Build the HTML for the one page."""
 
     run = latest_run(database_url)
@@ -91,6 +93,11 @@ def render_page(database_url: str) -> str:
             f"finished as <strong>{html.escape(run['status'])}</strong>.</p>{detail}"
         )
 
+    question_html = ""
+    if question.strip():
+        reply = answer_question(database_url, question, sha256)
+        question_html = f"<p>{html.escape(reply)}</p>"
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -113,6 +120,14 @@ def render_page(database_url: str) -> str:
     <h2>Last daily run</h2>
     {run_html}
   </section>
+  <section>
+    <h2>Ask about a stored month</h2>
+    <form method="get" action="/">
+      <input name="q" value="{html.escape(question)}" size="48" placeholder="What changed in December 2025?">
+      <button type="submit">Ask</button>
+    </form>
+    {question_html}
+  </section>
 </body>
 </html>
 """
@@ -126,10 +141,12 @@ def main() -> None:
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
-            if self.path.split("?", 1)[0] != "/":
+            parsed = urlparse(self.path)
+            if parsed.path != "/":
                 self.send_error(404)
                 return
-            body = render_page(database_url).encode("utf-8")
+            question = parse_qs(parsed.query).get("q", [""])[0]
+            body = render_page(database_url, question).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
