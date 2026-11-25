@@ -1,6 +1,6 @@
 # Progress
 
-Updated 24 November 2026.
+Updated 25 November 2026.
 
 ## Done
 
@@ -13,11 +13,12 @@ Updated 24 November 2026.
 - Gold stores each month in `gold.cpi_annual_change`, with the change from the same month one year earlier when that month exists.
 - `python -m aussiepulse.pipeline.run_daily` runs those steps once. `pipeline.run` records success or the download error. Windows Task Scheduler can call `scripts/run_daily.ps1` every morning.
 - `python -m aussiepulse.app.server` opens a page on http://127.0.0.1:8741 with the latest year-ago change and the last diary row.
+- The page accepts a question. The answer comes from one stored month and names that month. A missing month is refused.
 
 ## Next, after this slice is understood
 
-Answer a question from the stored rows, and name the month the answer came from.
+Move the silver and gold SQL into dbt models and keep the December comparison test.
 
 ## Not started
 
-dbt, PySpark, Airflow, and the question-answering assistant.
+dbt, PySpark, and Airflow.

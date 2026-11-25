@@ -30,6 +30,8 @@ The daily command runs download, bronze, silver, and gold in that order. `pipeli
 
 The page at `python -m aussiepulse.app.server` reads the latest successful run and prints its newest year-ago change, plus the newest diary row. It does not calculate a new number. It only shows what is already in PostgreSQL.
 
+A question on that page is matched to one stored month, such as `2025-12`. The sentence quotes that row. If the month is missing, the answer says so and does not invent an index value.
+
 The laptop folder `data/bronze/` stands in for a cloud file store such as Azure Data Lake. We are not spending cloud money in this slice.
 
 The series is All groups CPI, Australia, original, monthly.

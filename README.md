@@ -90,6 +90,8 @@ python -m aussiepulse.app.server
 
 Open http://127.0.0.1:8741 in a browser. Leave that window running. Stop it with Ctrl+C.
 
+The page has a question box. Ask “What changed in December 2025?” or “What is the latest change?” The answer is a sentence from one stored row, and it names that month. If you ask for a month that is not stored, such as June 2030, the page says it is not in the table and does not guess a number.
+
 ## Test it
 
 ```powershell
@@ -110,4 +112,4 @@ The database runs on a laptop. The password in `.env.example` is only for that l
 
 ## Next slice
 
-Let a person ask a question, and answer only from these stored rows, with the month named in the answer.
+Turn the repeated SQL that builds silver and gold into dbt models, with a test that the December percent change is still 3.7612.
