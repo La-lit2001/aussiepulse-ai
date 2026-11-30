@@ -62,6 +62,18 @@ python -m aussiepulse.warehouse.build_gold
 
 The printout includes `months_stored=`, `comparisons=`, and a `latest=` line for the newest month that has a comparison. Run it again and the counts stay the same. Rebuild silver before rebuilding gold if you have loaded a new file.
 
+## The same sums, written in dbt
+
+dbt is a tool that runs SQL in a set order and then checks the result. The silver check and the gold comparison now live in `dbt/models`. `build_silver` and `build_gold` call that SQL. You still use the same two Python commands.
+
+One dbt test refuses to pass if December 2025 is not a **3.7612** percent change from December 2024. After the two commands above, run:
+
+```powershell
+python -m aussiepulse.warehouse.dbt_build test
+```
+
+A good run prints `PASS=1`. Load a CPI file first. On an empty database the test fails, because December 2025 is not there yet, and the test will not invent it.
+
 ## Run the whole path once
 
 One command does the download, the bronze copy, the silver check, and the gold comparison. It writes a diary row in `pipeline.run`. If the ABS website does not answer, that row says `failed` and keeps the error words. The tables from the last successful run stay as they were.
@@ -112,4 +124,4 @@ The database runs on a laptop. The password in `.env.example` is only for that l
 
 ## Next slice
 
-Turn the repeated SQL that builds silver and gold into dbt models, with a test that the December percent change is still 3.7612.
+Put the daily command on an Airflow DAG. The DAG presses the same script. It does not calculate a new price.

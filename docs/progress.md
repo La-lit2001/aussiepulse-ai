@@ -1,6 +1,6 @@
 # Progress
 
-Updated 25 November 2026.
+Updated 30 November 2026.
 
 ## Done
 
@@ -14,11 +14,12 @@ Updated 25 November 2026.
 - `python -m aussiepulse.pipeline.run_daily` runs those steps once. `pipeline.run` records success or the download error. Windows Task Scheduler can call `scripts/run_daily.ps1` every morning.
 - `python -m aussiepulse.app.server` opens a page on http://127.0.0.1:8741 with the latest year-ago change and the last diary row.
 - The page accepts a question. The answer comes from one stored month and names that month. A missing month is refused.
+- dbt rebuilds `silver.cpi_month`, `silver.cpi_rejection`, and `gold.cpi_annual_change` from bronze. A dbt test requires the December 2025 percent change to stay 3.7612.
 
 ## Next, after this slice is understood
 
-Move the silver and gold SQL into dbt models and keep the December comparison test.
+Put `run_daily` on an Airflow DAG that only starts the script and leaves the price calculation in dbt.
 
 ## Not started
 
-dbt, PySpark, and Airflow.
+PySpark and Airflow.
