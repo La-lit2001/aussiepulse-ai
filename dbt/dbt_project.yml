@@ -1,0 +1,17 @@
+name: aussiepulse
+version: "1.0.0"
+profile: aussiepulse
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+models:
+  aussiepulse:
+    intermediate:
+      +materialized: ephemeral
+    silver:
+      +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table

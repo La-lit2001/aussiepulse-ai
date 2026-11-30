@@ -2,6 +2,9 @@
 
 Bronze keeps the original words. Silver keeps only rows that pass the
 checks, and it stores the price as a number.
+
+The checks below are the plain-Python version of the rules. The tables
+themselves are rebuilt by the dbt models in dbt/models/silver.
 """
 
 from __future__ import annotations
@@ -16,12 +19,12 @@ from pathlib import Path
 
 import psycopg
 
+from aussiepulse.warehouse.dbt_build import require_file_id, run_dbt
 from aussiepulse.warehouse.load_bronze import read_dotenv
 
 LOGGER = logging.getLogger("aussiepulse.warehouse.build_silver")
 
 ROOT = Path(__file__).resolve().parents[3]
-SCHEMA_PATH = ROOT / "sql" / "silver" / "001_cpi_silver.sql"
 MONTH_PATTERN = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
@@ -110,88 +113,21 @@ def classify_rows(rows: list[BronzeFields]) -> tuple[list[AcceptedMonth], list[R
 
 
 def build_silver(database_url: str, sha256: str | None = None) -> dict[str, int]:
-    """Rebuild the silver tables from one bronze file."""
+    """Rebuild the silver tables from bronze. dbt writes the rows."""
 
-    schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
+    file_id = require_file_id(database_url, sha256)
+    run_dbt(database_url, ["run", "--select", "cpi_month", "cpi_rejection"])
     with psycopg.connect(database_url) as connection:
-        with connection.cursor() as cursor:
-            cursor.execute(schema_sql)
-            if sha256 is None:
-                cursor.execute(
-                    """
-                    SELECT file_id, sha256
-                    FROM bronze.cpi_file
-                    ORDER BY ingested_at DESC, file_id DESC
-                    LIMIT 1
-                    """
-                )
-            else:
-                cursor.execute(
-                    "SELECT file_id, sha256 FROM bronze.cpi_file WHERE sha256 = %s",
-                    (sha256,),
-                )
-            found = cursor.fetchone()
-            if found is None:
-                raise ValueError("No bronze CPI file is loaded. Load the CSV before building silver.")
-            file_id = found[0]
-
-            cursor.execute(
-                """
-                SELECT row_id, time_period, obs_value, region, index_name, frequency
-                FROM bronze.cpi_row
-                WHERE file_id = %s
-                ORDER BY source_row_number
-                """,
-                (file_id,),
-            )
-            source_rows = [
-                BronzeFields(
-                    bronze_row_id=record[0],
-                    time_period=record[1],
-                    obs_value=record[2],
-                    region=record[3],
-                    index_name=record[4],
-                    frequency=record[5],
-                )
-                for record in cursor.fetchall()
-            ]
-            accepted, rejected = classify_rows(source_rows)
-
-            cursor.execute("DELETE FROM silver.cpi_rejection WHERE file_id = %s", (file_id,))
-            cursor.execute("DELETE FROM silver.cpi_month WHERE file_id = %s", (file_id,))
-            cursor.executemany(
-                """
-                INSERT INTO silver.cpi_month (
-                    file_id, bronze_row_id, time_period, month_start,
-                    index_value, region, index_name, frequency
-                )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                """,
-                [
-                    (
-                        file_id,
-                        row.bronze_row_id,
-                        row.time_period,
-                        row.month_start,
-                        row.index_value,
-                        row.region,
-                        row.index_name,
-                        row.frequency,
-                    )
-                    for row in accepted
-                ],
-            )
-            cursor.executemany(
-                """
-                INSERT INTO silver.cpi_rejection (file_id, bronze_row_id, reason)
-                VALUES (%s, %s, %s)
-                """,
-                [(file_id, row.bronze_row_id, row.reason) for row in rejected],
-            )
-        connection.commit()
-
-    LOGGER.info("Silver kept %s months and rejected %s rows.", len(accepted), len(rejected))
-    return {"months_kept": len(accepted), "rows_rejected": len(rejected)}
+        kept = connection.execute(
+            "SELECT count(*) FROM silver.cpi_month WHERE file_id = %s",
+            (file_id,),
+        ).fetchone()[0]
+        rejected = connection.execute(
+            "SELECT count(*) FROM silver.cpi_rejection WHERE file_id = %s",
+            (file_id,),
+        ).fetchone()[0]
+    LOGGER.info("Silver kept %s months and rejected %s rows.", kept, rejected)
+    return {"months_kept": kept, "rows_rejected": rejected}
 
 
 def main() -> None:

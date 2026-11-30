@@ -1,6 +1,9 @@
 """Compare each checked month with the same month one year earlier.
 
 Silver says what the index was. Gold says how much it moved.
+
+change_from_previous is the plain-Python version of the sum. The gold
+table is rebuilt by dbt/models/gold/cpi_annual_change.sql.
 """
 
 from __future__ import annotations
@@ -14,12 +17,12 @@ from pathlib import Path
 
 import psycopg
 
+from aussiepulse.warehouse.dbt_build import require_file_id, run_dbt
 from aussiepulse.warehouse.load_bronze import read_dotenv
 
 LOGGER = logging.getLogger("aussiepulse.warehouse.build_gold")
 
 ROOT = Path(__file__).resolve().parents[3]
-SCHEMA_PATH = ROOT / "sql" / "gold" / "001_cpi_gold.sql"
 FOUR_PLACES = Decimal("0.0001")
 
 
@@ -104,89 +107,35 @@ def compare_months(months: list[SilverMonth]) -> list[AnnualChange]:
 
 
 def build_gold(database_url: str, sha256: str | None = None) -> dict[str, int]:
-    """Rebuild the gold table from the silver months of one file."""
+    """Rebuild the gold table from the silver months. dbt writes the rows."""
 
-    schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
-    with psycopg.connect(database_url) as connection:
-        with connection.cursor() as cursor:
-            cursor.execute(schema_sql)
-            if sha256 is None:
-                cursor.execute(
-                    """
-                    SELECT file_id
-                    FROM bronze.cpi_file
-                    ORDER BY ingested_at DESC, file_id DESC
-                    LIMIT 1
-                    """
-                )
-            else:
-                cursor.execute(
-                    "SELECT file_id FROM bronze.cpi_file WHERE sha256 = %s",
-                    (sha256,),
-                )
-            found = cursor.fetchone()
-            if found is None:
-                raise ValueError("No bronze CPI file is loaded.")
-            file_id = found[0]
-
-            cursor.execute(
-                """
-                SELECT month_id, time_period, month_start, index_value, region, index_name, frequency
-                FROM silver.cpi_month
-                WHERE file_id = %s
-                ORDER BY month_start
-                """,
+    file_id = require_file_id(database_url, sha256)
+    try:
+        with psycopg.connect(database_url) as connection:
+            silver_count = connection.execute(
+                "SELECT count(*) FROM silver.cpi_month WHERE file_id = %s",
                 (file_id,),
-            )
-            source = cursor.fetchall()
-            if not source:
-                raise ValueError("No silver months are built for this file. Run build_silver first.")
-            months = [
-                SilverMonth(
-                    silver_month_id=record[0],
-                    time_period=record[1],
-                    month_start=record[2],
-                    index_value=record[3],
-                    region=record[4],
-                    index_name=record[5],
-                    frequency=record[6],
-                )
-                for record in source
-            ]
-            changes = compare_months(months)
-            cursor.execute("DELETE FROM gold.cpi_annual_change WHERE file_id = %s", (file_id,))
-            cursor.executemany(
-                """
-                INSERT INTO gold.cpi_annual_change (
-                    file_id, silver_month_id, time_period, month_start, region, index_name,
-                    frequency, index_value, previous_time_period, previous_index_value,
-                    index_change, percent_change
-                )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                """,
-                [
-                    (
-                        file_id,
-                        row.silver_month_id,
-                        row.time_period,
-                        row.month_start,
-                        row.region,
-                        row.index_name,
-                        row.frequency,
-                        row.index_value,
-                        row.previous_time_period,
-                        row.previous_index_value,
-                        row.index_change,
-                        row.percent_change,
-                    )
-                    for row in changes
-                ],
-            )
-        connection.commit()
-
-    comparisons = sum(1 for row in changes if row.percent_change is not None)
-    LOGGER.info("Gold stored %s months, with %s year-ago comparisons.", len(changes), comparisons)
-    return {"months_stored": len(changes), "comparisons": comparisons}
+            ).fetchone()[0]
+    except (psycopg.errors.UndefinedTable, psycopg.errors.InvalidSchemaName):
+        silver_count = 0
+    if silver_count == 0:
+        raise ValueError("No silver months are built for this file. Run build_silver first.")
+    run_dbt(database_url, ["run", "--select", "cpi_annual_change"])
+    with psycopg.connect(database_url) as connection:
+        months_stored = connection.execute(
+            "SELECT count(*) FROM gold.cpi_annual_change WHERE file_id = %s",
+            (file_id,),
+        ).fetchone()[0]
+        comparisons = connection.execute(
+            """
+            SELECT count(*)
+            FROM gold.cpi_annual_change
+            WHERE file_id = %s AND percent_change IS NOT NULL
+            """,
+            (file_id,),
+        ).fetchone()[0]
+    LOGGER.info("Gold stored %s months, with %s year-ago comparisons.", months_stored, comparisons)
+    return {"months_stored": months_stored, "comparisons": comparisons}
 
 
 def latest_comparison(database_url: str, sha256: str | None = None) -> AnnualChange | None:
