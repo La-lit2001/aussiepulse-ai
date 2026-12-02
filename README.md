@@ -90,7 +90,29 @@ To run it every morning, keep Docker Desktop running and point Windows Task Sche
 schtasks /Create /TN "AussiePulse" /SC DAILY /ST 07:00 /TR "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\You\aussiepulse-ai\scripts\run_daily.ps1"
 ```
 
-In a company, Apache Airflow would press this same button on a clock, retry it, and show the diary. This project uses the button and the diary. Airflow itself is not installed.
+## The morning alarm, written in Airflow
+
+Airflow is the clock. At 7:00 Sydney time it presses the same daily script. It does not calculate a price. dbt still does that sum. If the script fails, Airflow tries once more after five minutes. The diary in `pipeline.run` still records the error.
+
+The job is `dags/aussiepulse_daily.py`. Install Airflow in a second step, because it is a large program:
+
+```powershell
+pip install -r requirements-airflow.txt
+$env:AIRFLOW_HOME = "$pwd\.airflow"
+$env:AIRFLOW__CORE__LOAD_EXAMPLES = "false"
+$env:AIRFLOW__CORE__DAGS_FOLDER = "$pwd\dags"
+$env:PYTHONPATH = "src"
+airflow db migrate
+airflow dags list
+```
+
+`airflow dags list` should show `aussiepulse_daily`. To press the button once, with Docker already running and `DATABASE_URL` set:
+
+```powershell
+airflow dags test aussiepulse_daily 2026-12-02
+```
+
+Windows Task Scheduler can still call `scripts/run_daily.ps1`. Airflow is the same idea, with a retry and a screen that shows whether the job ran.
 
 ## Open the page
 
@@ -124,4 +146,4 @@ The database runs on a laptop. The password in `.env.example` is only for that l
 
 ## Next slice
 
-Put the daily command on an Airflow DAG. The DAG presses the same script. It does not calculate a new price.
+Read the saved bronze CSV with PySpark and check that December 2025 is still 100.97. PostgreSQL stays the warehouse.

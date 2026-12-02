@@ -1,6 +1,6 @@
 # Progress
 
-Updated 30 November 2026.
+Updated 2 December 2026.
 
 ## Done
 
@@ -15,11 +15,12 @@ Updated 30 November 2026.
 - `python -m aussiepulse.app.server` opens a page on http://127.0.0.1:8741 with the latest year-ago change and the last diary row.
 - The page accepts a question. The answer comes from one stored month and names that month. A missing month is refused.
 - dbt rebuilds `silver.cpi_month`, `silver.cpi_rejection`, and `gold.cpi_annual_change` from bronze. A dbt test requires the December 2025 percent change to stay 3.7612.
+- Airflow DAG `aussiepulse_daily` starts that same script at 07:00 Australia/Sydney. It retries once. It does not calculate a price.
 
 ## Next, after this slice is understood
 
-Put `run_daily` on an Airflow DAG that only starts the script and leaves the price calculation in dbt.
+Read the bronze CSV with PySpark and check that the December 2025 index is still 100.97.
 
 ## Not started
 
-PySpark and Airflow.
+PySpark.

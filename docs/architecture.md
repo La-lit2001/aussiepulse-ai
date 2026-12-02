@@ -28,7 +28,7 @@ Gold reads the silver months. `gold.cpi_annual_change` stores the index, the ind
 
 Those two builds are dbt models. `dbt/models/intermediate/int_cpi_checked.sql` accepts or rejects each bronze row. `dbt/models/silver` writes the kept months and the rejection list. `dbt/models/gold/cpi_annual_change.sql` does the year-ago subtraction. `dbt/tests/december_2025_percent_is_3_7612.sql` fails when that stored percent is missing or is not 3.7612. The Python files `build_silver.py` and `build_gold.py` still hold the same rules in small functions, so the rules can be read without SQL. The commands call dbt to fill the tables.
 
-The daily command runs download, bronze, silver, and gold in that order. `pipeline.run` stores one diary row per attempt. A failed download does not delete the previous bronze, silver, or gold rows. Windows Task Scheduler is the clock. Airflow would be the same clock in a larger team, and it is not part of this repository yet.
+The daily command runs download, bronze, silver, and gold in that order. `pipeline.run` stores one diary row per attempt. A failed download does not delete the previous bronze, silver, or gold rows. Windows Task Scheduler can call `scripts/run_daily.ps1`. The Airflow DAG `aussiepulse_daily` calls the same Python command at 07:00 Australia/Sydney and retries it once. The DAG does not contain the price formula.
 
 The page at `python -m aussiepulse.app.server` reads the latest successful run and prints its newest year-ago change, plus the newest diary row. It does not calculate a new number. It only shows what is already in PostgreSQL.
 
