@@ -36,6 +36,8 @@ A question on that page is matched to one stored month, such as `2025-12`. The s
 
 The laptop folder `data/bronze/` stands in for a cloud file store such as Azure Data Lake. We are not spending cloud money in this slice.
 
+PySpark reads that same CSV as a second check. `python -m aussiepulse.spark.read_bronze` prints the December 2025 index from the file. The number has to be 100.97. Spark does not load PostgreSQL and does not replace dbt.
+
 The series is All groups CPI, Australia, original, monthly.
 
 `https://data.api.abs.gov.au/rest/data/ABS,CPI,2.0.0/1.10001.10.50.M?startPeriod=2020-01&format=csvfilewithlabels`

@@ -114,6 +114,20 @@ airflow dags test aussiepulse_daily 2026-12-02
 
 Windows Task Scheduler can still call `scripts/run_daily.ps1`. Airflow is the same idea, with a retry and a screen that shows whether the job ran.
 
+## Read the same file with Spark
+
+Spark can read a big file in pieces. This file is small, so the check is still simple: open the saved CSV and read the December 2025 number. Spark does not write to PostgreSQL. If that month is missing, it stops and does not guess.
+
+Install Java 21, then:
+
+```powershell
+pip install -r requirements-spark.txt
+$env:PYTHONPATH = "src"
+python -m aussiepulse.spark.read_bronze data\bronze\cpi\cpi_australia_all_groups_monthly.csv
+```
+
+A good run prints `2025-12=100.97`. You can point the same command at `tests\fixtures\cpi_two_decembers.csv` before you have downloaded the full ABS file.
+
 ## Open the page
 
 The page shows the latest year-ago change from the last successful run, and the newest diary row.
@@ -146,4 +160,4 @@ The database runs on a laptop. The password in `.env.example` is only for that l
 
 ## Next slice
 
-Read the saved bronze CSV with PySpark and check that December 2025 is still 100.97. PostgreSQL stays the warehouse.
+Store one labelled guess for the next month: the latest index plus the last year-ago change. The guess is not an ABS number, and the page says so.
