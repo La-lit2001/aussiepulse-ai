@@ -138,7 +138,13 @@ python -m aussiepulse.app.server
 
 Open http://127.0.0.1:8741 in a browser. Leave that window running. Stop it with Ctrl+C.
 
-The page has a question box. Ask “What changed in December 2025?” or “What is the latest change?” The answer is a sentence from one stored row, and it names that month. If you ask for a month that is not stored, such as June 2030, the page says it is not in the table and does not guess a number.
+The page has a question box. Ask “What changed in December 2025?” or “What is the latest change?” The answer is a sentence from one stored row, and it names that month. If you ask for a month that is not stored, such as June 2030, the answer says it is not in the table. That box does not use the guess.
+
+The page also shows one guess for the following month. For the two-month sample, December 2025 is 100.97 and the year-ago change is 3.66 points, so the guess for January 2026 is **104.6300**. The sentence says this is a guess, not an ABS figure. Rebuild gold after a new file if you want a new guess:
+
+```powershell
+python -m aussiepulse.warehouse.build_gold
+```
 
 ## Test it
 
@@ -160,4 +166,4 @@ The database runs on a laptop. The password in `.env.example` is only for that l
 
 ## Next slice
 
-Store one labelled guess for the next month: the latest index plus the last year-ago change. The guess is not an ABS number, and the page says so.
+When a later file contains the guessed month, store the difference between that real index and the guess. Call that difference the forecast error, and keep it separate from the ABS number.

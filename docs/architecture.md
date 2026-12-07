@@ -32,6 +32,8 @@ The daily command runs download, bronze, silver, and gold in that order. `pipeli
 
 The page at `python -m aussiepulse.app.server` reads the latest successful run and prints its newest year-ago change, plus the newest diary row. It does not calculate a new number. It only shows what is already in PostgreSQL.
 
+`gold.cpi_next_month_guess` stores one row per file. It takes the newest month that has a year-ago point change, moves one month forward, and adds that point change to the index. The label is `guess, not an ABS figure`. The page prints that sentence. The question box still reads only `gold.cpi_annual_change`, so asking for the guessed month does not return the guess as if the ABS had published it.
+
 A question on that page is matched to one stored month, such as `2025-12`. The sentence quotes that row. If the month is missing, the answer says so and does not invent an index value.
 
 The laptop folder `data/bronze/` stands in for a cloud file store such as Azure Data Lake. We are not spending cloud money in this slice.

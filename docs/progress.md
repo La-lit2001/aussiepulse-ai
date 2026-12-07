@@ -1,6 +1,6 @@
 # Progress
 
-Updated 3 December 2026.
+Updated 7 December 2026.
 
 ## Done
 
@@ -17,7 +17,8 @@ Updated 3 December 2026.
 - dbt rebuilds `silver.cpi_month`, `silver.cpi_rejection`, and `gold.cpi_annual_change` from bronze. A dbt test requires the December 2025 percent change to stay 3.7612.
 - Airflow DAG `aussiepulse_daily` starts that same script at 07:00 Australia/Sydney. It retries once. It does not calculate a price.
 - PySpark reads the bronze CSV and checks that December 2025 is still 100.97. It does not write to PostgreSQL.
+- `gold.cpi_next_month_guess` stores one guess: the latest index plus the last year-ago point change. For the sample file that is 104.6300 in 2026-01. The label says it is not an ABS figure. The question box still refuses a month that was not published.
 
 ## Next, after this slice is understood
 
-Store one labelled guess for the next month beside the gold table. The guess is the latest index plus the last year-ago change, and it is not described as an ABS figure. That guess is not built yet.
+When a later file contains the guessed month, store the forecast error: the real index minus the guess. Keep that error separate from the ABS number.
