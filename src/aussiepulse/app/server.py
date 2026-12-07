@@ -16,6 +16,7 @@ import psycopg
 
 from aussiepulse.app.answer import answer_question
 from aussiepulse.warehouse.build_gold import latest_comparison
+from aussiepulse.warehouse.guess import latest_guess
 from aussiepulse.warehouse.load_bronze import ROOT, read_dotenv
 
 PORT = 8741
@@ -57,6 +58,28 @@ def render_page(database_url: str, question: str = "") -> str:
         change = latest_comparison(database_url, sha256)
     except psycopg.Error:
         change = None
+
+    try:
+        guess = latest_guess(database_url, sha256)
+    except psycopg.Error:
+        guess = None
+    if guess is None:
+        guess_html = "<p>No guess is stored yet. A guess needs one year-ago comparison.</p>"
+    else:
+        guess_html = (
+            "<p>This is a <strong>{label}</strong>. "
+            "Starting from <strong>{base}</strong> in {based_on}, "
+            "adding the last year-ago change of {points} points "
+            "gives <strong>{guess_value}</strong> for {guess_month}. "
+            "The ABS did not publish that number.</p>"
+        ).format(
+            label=html.escape(guess.label),
+            base=html.escape(str(guess.based_on_index_value)),
+            based_on=html.escape(guess.based_on_time_period),
+            points=html.escape(str(guess.index_change)),
+            guess_value=html.escape(str(guess.guess_value)),
+            guess_month=html.escape(guess.guess_time_period),
+        )
 
     if change is None:
         change_html = "<p>No year-ago comparison is stored yet. Run the daily pipeline first.</p>"
@@ -115,6 +138,10 @@ def render_page(database_url: str, question: str = "") -> str:
   <section>
     <h2>Latest change from a year earlier</h2>
     {change_html}
+  </section>
+  <section>
+    <h2>Guess for the next month</h2>
+    {guess_html}
   </section>
   <section>
     <h2>Last daily run</h2>
