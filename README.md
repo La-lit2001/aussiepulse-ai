@@ -140,7 +140,9 @@ Open http://127.0.0.1:8741 in a browser. Leave that window running. Stop it with
 
 The page has a question box. Ask “What changed in December 2025?” or “What is the latest change?” The answer is a sentence from one stored row, and it names that month. If you ask for a month that is not stored, such as June 2030, the answer says it is not in the table. That box does not use the guess.
 
-The page also shows one guess for the following month. For the two-month sample, December 2025 is 100.97 and the year-ago change is 3.66 points, so the guess for January 2026 is **104.6300**. The sentence says this is a guess, not an ABS figure. Rebuild gold after a new file if you want a new guess:
+The page also shows one guess for the following month. For the two-month sample, December 2025 is 100.97 and the year-ago change is 3.66 points, so the guess for January 2026 is **104.6300**. The sentence says this is a guess, not an ABS figure.
+
+When a later file contains that guessed month, the page stores the forecast error: the real index minus the guess. In the sample, a later file says January 2026 is **105.10**, so the error is **0.4700**. That difference is not an ABS figure. The question box still quotes the real 105.10 and does not quote the error. Rebuild gold after the new file:
 
 ```powershell
 python -m aussiepulse.warehouse.build_gold
@@ -166,4 +168,4 @@ The database runs on a laptop. The password in `.env.example` is only for that l
 
 ## Next slice
 
-When a later file contains the guessed month, store the difference between that real index and the guess. Call that difference the forecast error, and keep it separate from the ABS number.
+Write a one-page note that walks from the raw ABS file to the forecast error, in the order bronze, silver, gold, guess, then error. Keep it short enough to say aloud in an interview.

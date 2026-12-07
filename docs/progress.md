@@ -18,7 +18,8 @@ Updated 7 December 2026.
 - Airflow DAG `aussiepulse_daily` starts that same script at 07:00 Australia/Sydney. It retries once. It does not calculate a price.
 - PySpark reads the bronze CSV and checks that December 2025 is still 100.97. It does not write to PostgreSQL.
 - `gold.cpi_next_month_guess` stores one guess: the latest index plus the last year-ago point change. For the sample file that is 104.6300 in 2026-01. The label says it is not an ABS figure. The question box still refuses a month that was not published.
+- `gold.cpi_forecast_error` stores the real index from a later file minus that guess. For a later January 2026 value of 105.10, the error is 0.4700. The question box quotes 105.10 and does not quote the error.
 
 ## Next, after this slice is understood
 
-When a later file contains the guessed month, store the forecast error: the real index minus the guess. Keep that error separate from the ABS number.
+Write a one-page note that walks from the raw ABS file to the forecast error, in the order bronze, silver, gold, guess, then error.

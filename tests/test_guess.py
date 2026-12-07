@@ -43,19 +43,19 @@ def test_the_stored_guess_is_labelled_and_the_question_box_does_not_use_it(datab
     def ready_download(_url: str) -> bytes:
         return payload
 
-    run_pipeline(database_url, download=ready_download, destination=tmp_path / "cpi.csv")
-    stored = latest_guess(database_url)
+    result = run_pipeline(database_url, download=ready_download, destination=tmp_path / "cpi.csv")
+    stored = latest_guess(database_url, result["sha256"])
     assert stored is not None
     assert stored.based_on_time_period == "2025-12"
     assert stored.guess_time_period == "2026-01"
     assert stored.guess_value == Decimal("104.6300")
     assert stored.label == "guess, not an ABS figure"
 
-    page = render_page(database_url)
+    page = render_page(database_url, "")
     assert "not an ABS figure" in page
     assert "104.6300" in page
     assert "2026-01" in page
 
-    reply = answer_question(database_url, "What changed in January 2026?", None)
+    reply = answer_question(database_url, "What changed in January 2026?", result["sha256"])
     assert "2026-01 is not in the stored table" in reply
     assert "104.6300" not in reply
