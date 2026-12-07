@@ -120,7 +120,10 @@ def build_gold(database_url: str, sha256: str | None = None) -> dict[str, int]:
         silver_count = 0
     if silver_count == 0:
         raise ValueError("No silver months are built for this file. Run build_silver first.")
-    run_dbt(database_url, ["run", "--select", "cpi_annual_change", "cpi_next_month_guess"])
+    run_dbt(
+        database_url,
+        ["run", "--select", "cpi_annual_change", "cpi_next_month_guess", "cpi_forecast_error"],
+    )
     with psycopg.connect(database_url) as connection:
         months_stored = connection.execute(
             "SELECT count(*) FROM gold.cpi_annual_change WHERE file_id = %s",

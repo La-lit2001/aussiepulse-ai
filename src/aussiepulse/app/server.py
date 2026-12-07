@@ -16,6 +16,7 @@ import psycopg
 
 from aussiepulse.app.answer import answer_question
 from aussiepulse.warehouse.build_gold import latest_comparison
+from aussiepulse.warehouse.forecast import latest_forecast_error
 from aussiepulse.warehouse.guess import latest_guess
 from aussiepulse.warehouse.load_bronze import ROOT, read_dotenv
 
@@ -81,6 +82,29 @@ def render_page(database_url: str, question: str = "") -> str:
             guess_month=html.escape(guess.guess_time_period),
         )
 
+    try:
+        error = latest_forecast_error(database_url, sha256)
+    except psycopg.Error:
+        error = None
+    if error is None:
+        error_html = (
+            "<p>No forecast error is stored yet. "
+            "That appears after a later file contains the guessed month.</p>"
+        )
+    else:
+        error_html = (
+            "<p>This is a <strong>{label}</strong>. "
+            "For {period} the real index was <strong>{actual}</strong> "
+            "and the earlier guess was {guess_value}. "
+            "The difference is <strong>{error_value}</strong> (real minus guess).</p>"
+        ).format(
+            label=html.escape(error.label),
+            period=html.escape(error.guess_time_period),
+            actual=html.escape(str(error.actual_index_value)),
+            guess_value=html.escape(str(error.guess_value)),
+            error_value=html.escape(str(error.error_value)),
+        )
+
     if change is None:
         change_html = "<p>No year-ago comparison is stored yet. Run the daily pipeline first.</p>"
     else:
@@ -142,6 +166,10 @@ def render_page(database_url: str, question: str = "") -> str:
   <section>
     <h2>Guess for the next month</h2>
     {guess_html}
+  </section>
+  <section>
+    <h2>Forecast error</h2>
+    {error_html}
   </section>
   <section>
     <h2>Last daily run</h2>

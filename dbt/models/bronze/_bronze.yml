@@ -5,6 +5,11 @@ sources:
     schema: bronze
     description: The CPI file as it was downloaded. Prices are still text.
     tables:
+      - name: cpi_file
+        description: One downloaded CPI file, with the time it was stored.
+        columns:
+          - name: file_id
+          - name: ingested_at
       - name: cpi_row
         description: One original data line from one downloaded file.
         columns:
