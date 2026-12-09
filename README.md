@@ -166,6 +166,10 @@ Based on Australian Bureau of Statistics data. ABS website material is used unde
 
 The database runs on a laptop. The password in `.env.example` is only for that local database. This is a practice project. It has no dashboard and no cloud deployment. The daily run is a script plus Windows Task Scheduler, not a staffed operations desk.
 
+## Say it aloud
+
+[docs/interview.md](docs/interview.md) is the short version of this project: bronze, silver, gold, the guess, then the forecast error. Read it once out loud. It uses the same numbers the tests check.
+
 ## Next slice
 
-Write a one-page note that walks from the raw ABS file to the forecast error, in the order bronze, silver, gold, guess, then error. Keep it short enough to say aloud in an interview.
+Add a second ABS series, the Wage Price Index, through the same bronze, silver, and gold path. Do not mix its numbers into the CPI guess.
