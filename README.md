@@ -6,15 +6,15 @@ A second series, the Wage Price Index, is stored in its own tables. It is not us
 
 ## Run the whole project
 
-Install Python 3.12 and Docker Desktop. Open PowerShell in the project folder.
+Install Python 3.12 and Docker Desktop. Open PowerShell in the project folder. If `python` is an older Python, use `py -3.12` in every command below instead of `python`, and use `py -3.12 -m pip` instead of `pip`.
 
 ```powershell
 Copy-Item .env.example .env
 docker compose up -d
-pip install -r requirements.txt
+py -3.12 -m pip install -r requirements.txt
 $env:PYTHONPATH = "src"
-python -m aussiepulse.pipeline.run_daily
-python -m aussiepulse.app.server
+py -3.12 -m aussiepulse.pipeline.run_daily
+py -3.12 -m aussiepulse.app.server
 ```
 
 Leave that window open. In a browser, open http://127.0.0.1:8741/

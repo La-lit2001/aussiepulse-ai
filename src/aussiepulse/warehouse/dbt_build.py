@@ -10,6 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -43,18 +44,22 @@ def require_file_id(database_url: str, sha256: str | None) -> int:
 
 
 def dbt_executable() -> str:
-    """Find the dbt command installed beside Python, or on PATH."""
+    """Find the dbt command installed for this Python, or on PATH.
+
+    Windows puts the command in the Scripts folder next to Python, not beside python.exe.
+    """
 
     found = shutil.which("dbt")
     if found:
         return found
-    for name in ("dbt", "dbt.exe"):
-        beside_python = Path(sys.executable).resolve().parent / name
-        local = Path.home() / ".local" / "bin" / name
-        if beside_python.is_file():
-            return str(beside_python)
-        if local.is_file():
-            return str(local)
+    scripts = Path(sysconfig.get_path("scripts"))
+    beside_python = Path(sys.executable).resolve().parent
+    folders = (scripts, beside_python / "Scripts", beside_python, Path.home() / ".local" / "bin")
+    for folder in folders:
+        for name in ("dbt.exe", "dbt"):
+            candidate = folder / name
+            if candidate.is_file():
+                return str(candidate)
     raise RuntimeError("dbt is not installed. Run: pip install -r requirements.txt")
 
 
