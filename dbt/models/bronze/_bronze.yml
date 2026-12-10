@@ -21,3 +21,14 @@ sources:
           - name: region
           - name: index_name
           - name: frequency
+      - name: wpi_row
+        description: One original wage-price line. Not a CPI line.
+        columns:
+          - name: file_id
+          - name: row_id
+          - name: source_row_number
+          - name: time_period
+          - name: obs_value
+          - name: region
+          - name: index_name
+          - name: frequency
