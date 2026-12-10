@@ -20,7 +20,9 @@ from aussiepulse.warehouse.forecast import latest_forecast_error
 from aussiepulse.warehouse.guess import latest_guess
 from aussiepulse.warehouse.load_bronze import ROOT, read_dotenv
 
-PORT = 8741
+# 8741 is often inside a port block Docker reserves on Windows, so the browser
+# connects and then gets nothing. 18741 stays clear of those blocks.
+PORT = int(os.environ.get("AUSSIEPULSE_PORT", "18741"))
 
 
 def latest_run(database_url: str) -> dict | None:
@@ -196,14 +198,21 @@ def main() -> None:
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
-            parsed = urlparse(self.path)
-            if parsed.path != "/":
-                self.send_error(404)
-                return
-            question = parse_qs(parsed.query).get("q", [""])[0]
-            body = render_page(database_url, question).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+            try:
+                parsed = urlparse(self.path)
+                if parsed.path != "/":
+                    self.send_error(404)
+                    return
+                question = parse_qs(parsed.query).get("q", [""])[0]
+                body = render_page(database_url, question).encode("utf-8")
+                status = 200
+                content_type = "text/html; charset=utf-8"
+            except Exception as error:
+                body = f"The page failed: {error}".encode("utf-8")
+                status = 500
+                content_type = "text/plain; charset=utf-8"
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)

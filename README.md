@@ -17,7 +17,7 @@ py -3.12 -m aussiepulse.pipeline.run_daily
 py -3.12 -m aussiepulse.app.server
 ```
 
-Leave that window open. In a browser, open http://127.0.0.1:8741/
+Leave that window open. In a browser, open http://127.0.0.1:18741/
 
 The page shows the latest CPI change, the labelled guess, and the forecast error when a later file contains the guessed month. Ask “What changed in December 2025?”
 
@@ -163,7 +163,7 @@ The page shows the latest year-ago change from the last successful run, and the 
 python -m aussiepulse.app.server
 ```
 
-Open http://127.0.0.1:8741 in a browser. Leave that window running. Stop it with Ctrl+C.
+Open http://127.0.0.1:18741 in a browser. Leave that window running. Stop it with Ctrl+C.
 
 The page has a question box. Ask “What changed in December 2025?” or “What is the latest change?” The answer is a sentence from one stored row, and it names that month. If you ask for a month that is not stored, such as June 2030, the answer says it is not in the table. That box does not use the guess.
 
