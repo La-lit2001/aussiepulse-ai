@@ -2,7 +2,34 @@
 
 A practice data platform for one question: **what did the Australian Consumer Price Index do, and can we show the ABS file the number came from?**
 
-The project currently does two things. It downloads one public price series, and it copies that file into a local PostgreSQL database. It does not have a scheduler or an assistant yet.
+A second series, the Wage Price Index, is stored in its own tables. It is not used for the CPI guess or the CPI forecast error.
+
+## Run the whole project
+
+Install Python 3.12 and Docker Desktop. Open PowerShell in the project folder.
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d
+pip install -r requirements.txt
+$env:PYTHONPATH = "src"
+python -m aussiepulse.pipeline.run_daily
+python -m aussiepulse.app.server
+```
+
+Leave that window open. In a browser, open http://127.0.0.1:8741/
+
+The page shows the latest CPI change, the labelled guess, and the forecast error when a later file contains the guessed month. Ask “What changed in December 2025?”
+
+The wage series is a separate command. Run it after the database is up:
+
+```powershell
+python -m aussiepulse.ingest.wpi
+python -m aussiepulse.warehouse.load_wpi
+python -m aussiepulse.warehouse.build_wpi
+```
+
+A good wage run prints `latest=2025-Q4` and `percent_change=3.4393` when the ABS file still has December quarter 2024 as 154.1 and December quarter 2025 as 159.4. Those rows are not written into the CPI tables.
 
 ## What works now
 
@@ -166,10 +193,6 @@ Based on Australian Bureau of Statistics data. ABS website material is used unde
 
 The database runs on a laptop. The password in `.env.example` is only for that local database. This is a practice project. It has no dashboard and no cloud deployment. The daily run is a script plus Windows Task Scheduler, not a staffed operations desk.
 
-## Say it aloud
+## What is included
 
-[docs/interview.md](docs/interview.md) is the short version of this project: bronze, silver, gold, the guess, then the forecast error. Read it once out loud. It uses the same numbers the tests check.
-
-## Next slice
-
-Add a second ABS series, the Wage Price Index, through the same bronze, silver, and gold path. Do not mix its numbers into the CPI guess.
+The repository holds the CPI path from the raw file through the forecast error, plus the separate wage index. Airflow and Spark are optional extra programs in `requirements-airflow.txt` and `requirements-spark.txt`. The commands above are enough to see the page.

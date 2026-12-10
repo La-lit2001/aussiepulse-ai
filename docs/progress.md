@@ -1,6 +1,6 @@
 # Progress
 
-Updated 9 December 2026.
+Updated 10 December 2026.
 
 ## Done
 
@@ -19,8 +19,8 @@ Updated 9 December 2026.
 - PySpark reads the bronze CSV and checks that December 2025 is still 100.97. It does not write to PostgreSQL.
 - `gold.cpi_next_month_guess` stores one guess: the latest index plus the last year-ago point change. For the sample file that is 104.6300 in 2026-01. The label says it is not an ABS figure. The question box still refuses a month that was not published.
 - `gold.cpi_forecast_error` stores the real index from a later file minus that guess. For a later January 2026 value of 105.10, the error is 0.4700. The question box quotes 105.10 and does not quote the error.
-- `docs/interview.md` is the spoken order: bronze, silver, gold, guess, then forecast error. It uses 100.97, 3.7612%, 104.6300, and 0.4700.
+- The Wage Price Index is stored in `bronze.wpi_row`, `silver.wpi_quarter`, and `gold.wpi_annual_change`. December quarter 2025 is 159.4, which is 3.4393% above December quarter 2024. Those rows are not in the CPI tables, and the CPI guess does not read them.
 
 ## Next, after this slice is understood
 
-Add the ABS Wage Price Index beside CPI. Use the same bronze, silver, and gold steps. Keep its rows out of the CPI guess and the CPI forecast error.
+The CPI path and the separate wage index are both in the repository.

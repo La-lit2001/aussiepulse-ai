@@ -42,6 +42,8 @@ The laptop folder `data/bronze/` stands in for a cloud file store such as Azure 
 
 PySpark reads that same CSV as a second check. `python -m aussiepulse.spark.read_bronze` prints the December 2025 index from the file. The number has to be 100.97. Spark does not load PostgreSQL and does not replace dbt.
 
+The Wage Price Index uses `bronze.wpi_row`, `silver.wpi_quarter`, and `gold.wpi_annual_change`. It compares a quarter with the same quarter one year earlier. It does not write into the CPI tables, and `gold.cpi_next_month_guess` does not read it.
+
 The series is All groups CPI, Australia, original, monthly.
 
 `https://data.api.abs.gov.au/rest/data/ABS,CPI,2.0.0/1.10001.10.50.M?startPeriod=2020-01&format=csvfilewithlabels`
